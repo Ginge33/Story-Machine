@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ENS Landing</title>
+  <meta name="description" content="Simple one‑page website powered by your ENS records." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          colors: { base: { DEFAULT: '#0f172a' }, accent: { DEFAULT: '#22c55e' } },
+          boxShadow: { glow: '0 0 40px rgba(34,197,94,0.25)' }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { background: radial-gradient(1200px 700px at 10% -10%, #052e16 0%, transparent 40%),
+                             radial-gradient(900px 600px at 100% 0%, #0b1324 0%, transparent 50%), #020617; }
+  </style>
+</head>
+<body class="text-slate-100 antialiased">
+  <!-- CONFIG: replace ENS_NAME with your name, e.g. 'yourname.eth' -->
+  <script>
+    const ENS_NAME = 'yourname.eth'; // ← set this to your ENS name
+  </script>
+
+  <header class="max-w-6xl mx-auto px-6 pt-10">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div id="avatar" class="w-12 h-12 rounded-2xl bg-white/5 ring-1 ring-white/10 overflow-hidden"></div>
+        <div>
+          <h1 class="text-2xl font-extrabold tracking-tight"><span id="ens">yourname.eth</span></h1>
+          <p class="text-slate-400 text-sm">On‑chain identity · Off‑chain portfolio</p>
+        </div>
+      </div>
+      <a id="addressLink" class="text-xs bg-white/5 hover:bg-white/10 px-3 py-2 rounded-lg ring-1 ring-white/10" target="_blank" rel="noopener">Resolving…</a>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-6 py-12">
+    <section class="grid md:grid-cols-2 gap-8 items-center">
+      <div class="space-y-5">
+        <h2 class="text-4xl md:text-5xl font-extrabold leading-tight">Hello, I’m <span class="text-accent" id="displayName">yourname.eth</span>.</h2>
+        <p class="text-slate-300 leading-relaxed" id="bio">This page auto‑loads from your ENS records when available (avatar, description, email, and social links). Swap <code>ENS_NAME</code> at the top of this file to your ENS.</p>
+        <div class="flex flex-wrap gap-3" id="links">
+          <!-- social/contact buttons injected here -->
+        </div>
+      </div>
+      <div class="relative">
+        <div class="rounded-3xl border border-white/10 bg-white/5 p-6 shadow-glow">
+          <h3 class="font-semibold text-slate-200 mb-3">ENS Records</h3>
+          <dl class="text-sm grid grid-cols-3 gap-2" id="records">
+            <!-- records injected here -->
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-14">
+      <h3 class="text-xl font-semibold mb-4">Featured Work</h3>
+      <div class="grid md:grid-cols-3 gap-5">
+        <a class="group rounded-2xl overflow-hidden bg-white/5 ring-1 ring-white/10 hover:bg-white/10 transition" href="#" target="_blank">
+          <div class="aspect-[16/9] bg-gradient-to-br from-accent/40 to-transparent"></div>
+          <div class="p-4">
+            <div class="text-sm text-slate-400">Project</div>
+            <div class="font-semibold">Highlight #1</div>
+          </div>
+        </a>
+        <a class="group rounded-2xl overflow-hidden bg-white/5 ring-1 ring-white/10 hover:bg-white/10 transition" href="#" target="_blank">
+          <div class="aspect-[16/9] bg-gradient-to-br from-accent/40 to-transparent"></div>
+          <div class="p-4">
+            <div class="text-sm text-slate-400">Project</div>
+            <div class="font-semibold">Highlight #2</div>
+          </div>
+        </a>
+        <a class="group rounded-2xl overflow-hidden bg-white/5 ring-1 ring-white/10 hover:bg-white/10 transition" href="#" target="_blank">
+          <div class="aspect-[16/9] bg-gradient-to-br from-accent/40 to-transparent"></div>
+          <div class="p-4">
+            <div class="text-sm text-slate-400">Project</div>
+            <div class="font-semibold">Highlight #3</div>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-6 pb-14 text-slate-400 text-sm flex flex-col md:flex-row gap-2 md:items-center md:justify-between">
+    <span>© <span id="year"></span> <span id="footerName">yourname.eth</span></span>
+    <span class="opacity-70">Powered by ENS • Cloudflare‑ETH • Ethers.js</span>
+  </footer>
+
+  <!-- Ethers v6 -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.min.js"></script>
+  <script>
+    (async function init() {
+      document.getElementById('year').textContent = new Date().getFullYear();
+      document.getElementById('ens').textContent = ENS_NAME;
+      document.getElementById('displayName').textContent = ENS_NAME;
+      document.getElementById('footerName').textContent = ENS_NAME;
+
+      const provider = new ethers.JsonRpcProvider('https://cloudflare-eth.com');
+
+      try {
+        // Resolve address
+        const addr = await provider.resolveName(ENS_NAME);
+        const addrShort = addr ? addr.slice(0,6) + '…' + addr.slice(-4) : 'Not set';
+        const link = document.getElementById('addressLink');
+        link.textContent = addr ? addrShort : 'No address record';
+        link.href = addr ? `https://etherscan.io/address/${addr}` : '#';
+
+        // Avatar
+        const avatarUrl = `https://metadata.ens.domains/mainnet/avatar/${encodeURIComponent(ENS_NAME)}`;
+        const img = new Image();
+        img.src = avatarUrl;
+        img.alt = 'ENS Avatar';
+        img.className = 'w-full h-full object-cover';
+        img.onerror = () => {
+          document.getElementById('avatar').innerHTML = '<div class="w-full h-full grid place-items-center text-slate-400 text-xs">no avatar</div>';
+        };
+        img.onload = () => document.getElementById('avatar').appendChild(img);
+
+        // Resolver & text records
+        const resolver = await provider.getResolver(ENS_NAME);
+        const recEl = document.getElementById('records');
+        async function add(label, key) {
+          let val = '';
+          try { val = await resolver.getText(key); } catch(e) {}
+          const k = document.createElement('div');
+          k.className = 'col-span-1 text-slate-400';
+          k.textContent = label;
+          const v = document.createElement('div');
+          v.className = 'col-span-2 text-slate-200 truncate';
+          v.textContent = val || '—';
+          recEl.appendChild(k); recEl.appendChild(v);
+          return val;
+        }
+
+        if (resolver) {
+          const name = await add('Name', 'name');
+          const email = await add('Email', 'email');
+          const url = await add('Website', 'url');
+          const twitter = await add('Twitter', 'com.twitter');
+          const github = await add('GitHub', 'com.github');
+          const description = await add('Bio', 'description');
+
+          if (name) document.getElementById('displayName').textContent = name;
+          if (description) document.getElementById('bio').textContent = description;
+
+          const links = document.getElementById('links');
+          function btn(href, label){
+            const a = document.createElement('a');
+            a.href = href; a.target = '_blank'; a.rel = 'noopener';
+            a.className = 'px-4 py-2 rounded-xl bg-accent/20 hover:bg-accent/30 ring-1 ring-accent/40';
+            a.textContent = label; links.appendChild(a);
+          }
+          if (url) btn(url, 'Website');
+          if (email) btn(`mailto:${email}`, 'Email');
+          if (twitter) btn(`https://twitter.com/${twitter.replace('@','')}`, 'Twitter');
+          if (github) btn(`https://github.com/${github}`, 'GitHub');
+        }
+      } catch (e) {
+        console.error(e);
+        document.getElementById('addressLink').textContent = 'Resolve error';
+      }
+    })();
+  </script>
+</body>
+</html>
